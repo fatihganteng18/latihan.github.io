@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rutinku 2027</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="card hero">
+    <div class="row between"><span id="tanggal"></span><span class="pill" id="streak"></span></div>
+    <div id="jam" aria-label="Jam WIB">--.--.--</div>
+    <p class="label">Sedang berjalan</p>
+    <h1 id="now">…</h1>
+    <p id="nowDetail" class="muted"></p>
+    <div class="bar"><i id="progress"></i></div>
+    <p id="next"></p>
+  </header>
+
+  <div id="banner" class="card warn" hidden></div>
+
+  <section data-tab="hari">
+    <div class="card">
+      <div class="seg" id="pulangSeg">
+        <button data-pulang="15">Pulang 15.00 (Barengan)</button>
+        <button data-pulang="17">Pulang 17.00 (Menunggu di Sekolah)</button>
+      </div>
+      <label class="switch" id="prWrap"><input type="checkbox" id="pr"> Ada PR Hari Ini</label>
+      <label class="switch"><input type="checkbox" id="libur"> Hari ini libur sekolah</label>
+    </div>
+    <div class="card" id="gearCard"><h2>Perlengkapan</h2><div id="gear"></div></div>
+    <div class="card"><h2>Checklist hari ini <small id="count"></small></h2><div id="checklist"></div></div>
+    <div class="card"><h2>Jadwal</h2><ol id="timeline"></ol></div>
+  </section>
+
+  <section data-tab="olahraga" hidden>
+    <div class="card"><h2 id="exTitle"></h2><div id="exBody"></div></div>
+    <div class="card">
+      <h2>Catatan gejala</h2>
+      <div class="chips" id="symChips">
+        <button>Telinga terasa blank</button><button>Pusing</button><button>Mual</button><button>Lemas</button>
+      </div>
+      <div class="row"><input id="symText" placeholder="Catatan lain…" maxlength="120"><button id="symAdd" class="primary">Catat</button></div>
+      <div id="symAlert" class="alert" hidden>
+        <b>Berhenti olahraga dulu.</b>
+        <ol>
+          <li>Duduk atau berbaring di tempat aman. Jangan lanjut set berikutnya.</li>
+          <li>Minum air sedikit demi sedikit.</li>
+          <li>Setelah membaik, bangun pelan-pelan lalu pendinginan bertahap: jalan santai 3–5 menit dan peregangan ringan.</li>
+          <li>Beri tahu guru, orang tua, atau teman di dekatmu.</li>
+        </ol>
+        <p><b>Segera minta pertolongan (119)</b> jika pingsan, nyeri dada, sesak, atau jantung berdebar tidak teratur. Jika keluhan berulang, periksakan ke dokter sebelum lanjut program.</p>
+      </div>
+      <ul id="symLog"></ul>
+    </div>
+  </section>
+
+  <section data-tab="belajar" hidden>
+    <div class="card"><h2>Fokus hari ini</h2><p id="fokus"></p></div>
+    <div class="card"><h2>Utang UTBK untuk akhir pekan</h2><ul id="debts"></ul></div>
+    <div class="card"><h2>Peta prioritas</h2><ul id="prio"></ul></div>
+  </section>
+
+  <section data-tab="atur" hidden>
+    <div class="card">
+      <h2>Alarm & pengingat</h2>
+      <button id="enable" class="primary wide">Aktifkan Suara & Notifikasi</button>
+      <button id="test" class="wide">Uji alarm</button>
+      <p id="alarmStatus" class="muted"></p>
+      <label class="switch"><input type="checkbox" id="awake"> Jaga layar tetap menyala</label>
+      <p class="muted">Tanpa server, alarm hanya dapat diandalkan saat aplikasi terbuka dan layar menyala. Untuk bangun 04.00, pakai juga alarm bawaan HP atau impor file kalender di bawah.</p>
+      <button id="ics" class="wide">Ekspor pengingat ke Kalender (.ics)</button>
+    </div>
+    <div class="card">
+      <h2>Penyesuaian</h2>
+      <label class="field">Makan malam saat pulang 17.00 <input type="time" id="dinner17"></label>
+      <label class="field">Mulai belajar akhir pekan <input type="time" id="weekend" min="06:00" max="13:00"></label>
+      <label class="field">Tema <select id="theme"><option value="auto">Otomatis (gelap 20.30)</option><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
+    </div>
+    <div class="card">
+      <h2>Cadangan data</h2>
+      <p class="muted">Data tersimpan di HP ini saja. Unduh cadangan sebulan sekali.</p>
+      <button id="export" class="wide">Unduh cadangan</button>
+      <label class="field">Pulihkan dari file <input type="file" id="import" accept=".json"></label>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-go="hari" class="on">Hari ini</button>
+  <button data-go="olahraga">Olahraga</button>
+  <button data-go="belajar">Belajar</button>
+  <button data-go="atur">Atur</button>
+</nav>
+
+<div id="modal" hidden role="alertdialog" aria-modal="true">
+  <div class="card"><h2 id="mTitle"></h2><p id="mBody"></p><button id="mClose" class="primary wide">Oke, siap</button></div>
+</div>
+<script src="schedule.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
