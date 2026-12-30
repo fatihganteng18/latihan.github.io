@@ -9,6 +9,10 @@
 
 Coba di laptop: `python3 -m http.server 8000`, lalu buka http://localhost:8000
 
+## Dipakai orang lain
+Bagikan link aplikasinya. Tiap orang mengubah jadwal di Atur > Ubah jadwalku. Data tersimpan di HP masing-masing.
+Jam pulang (15.00/17.00), jam olahraga, dan jam belajar Selasa/Kamis masih tetap.
+
 ## Batasan
 - Alarm hanya andal saat aplikasi terbuka dan layar menyala. Pakai alarm HP untuk bangun.
 - File .ics berisi jadwal hari sekolah normal; hari libur tidak dikecualikan. Impor sekali saja.

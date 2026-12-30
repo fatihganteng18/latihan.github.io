@@ -35,3 +35,6 @@ ul{padding-left:18px;margin:8px 0}li{margin:4px 0}
 nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav button{border:0;font-size:.85rem;padding:6px}nav button.on{background:var(--soft);font-weight:700}
 #modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:20px;z-index:9}#modal .card{width:min(420px,100%)}
+summary{min-height:44px;cursor:pointer;font-weight:700}
+fieldset{border:1px solid var(--line);border-radius:12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:4px 14px}fieldset label{display:flex;gap:6px;align-items:center;min-height:36px}
+#tplForm .field input{width:100%}#tplForm .field input[type=time]{width:auto}

@@ -14,6 +14,7 @@
 <main>
   <header class="card hero">
     <div class="row between"><span id="tanggal"></span><span class="pill" id="streak"></span></div>
+    <div id="sapa" class="muted"></div>
     <div id="jam" aria-label="Jam WIB">--.--.--</div>
     <p class="label">Sedang berjalan</p>
     <h1 id="now">…</h1>
@@ -75,6 +76,15 @@
       <label class="switch"><input type="checkbox" id="awake"> Jaga layar tetap menyala</label>
       <p class="muted">Tanpa server, alarm hanya dapat diandalkan saat aplikasi terbuka dan layar menyala. Untuk bangun 04.00, pakai juga alarm bawaan HP atau impor file kalender di bawah.</p>
       <button id="ics" class="wide">Ekspor pengingat ke Kalender (.ics)</button>
+    </div>
+    <div class="card">
+      <details><summary>Ubah jadwalku (template)</summary>
+        <form id="tplForm"></form>
+        <button id="tplSave" class="primary wide">Simpan jadwal</button>
+        <button id="tplReset" class="wide">Kembalikan bawaan</button>
+      </details>
+      <button id="tplExport" class="wide">Bagikan template (unduh file)</button>
+      <label class="field">Pakai template teman <input type="file" id="tplImport" accept=".json"></label>
     </div>
     <div class="card">
       <h2>Penyesuaian</h2>

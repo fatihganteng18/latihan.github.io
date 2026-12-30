@@ -10,6 +10,8 @@ function wib(){
   const d = new Date(Date.now()+7*36e5);
   return {key:d.toISOString().slice(0,10), min:d.getUTCHours()*60+d.getUTCMinutes(), sec:d.getUTCSeconds(), d};
 }
+db.settings.tpl = cleanTemplate(db.settings.tpl);
+const T = () => db.settings.tpl;
 const day = k => db.days[k] || (db.days[k] = {checks:{},gear:{},sets:0,jog:false,pr:false,libur:false,pulang:db.settings.pulang,symptoms:[],stopped:false});
 const opts = k => ({...db.settings, ...(db.days[k]||{}), pulang:(db.days[k]||{}).pulang || db.settings.pulang});
 const schedule = k => buildSchedule(k, opts(k));
@@ -21,7 +23,7 @@ function complete(k){
   const r = db.days[k]; if (!r) return false;
   const items = schedule(k).filter(b=>b.check && b.id!=='olahraga');
   const done = items.filter(b=>r.checks[b.id]).length;
-  const ex = exerciseFor(k);
+  const ex = exerciseFor(k,T());
   const exOk = ex.type==='rest' || r.sets>=2 || r.stopped; // berhenti karena gejala tidak memutus streak
   return done >= Math.ceil(items.length*0.8) && exOk;
 }
@@ -35,7 +37,7 @@ function streak(today){
 let shownKey, shownMin;
 function render(){
   const {key,min} = wib(), r = day(key), S = schedule(key), d = dow(key);
-  const weekend = d===0||d===6, school = !weekend && !r.libur, ex = exerciseFor(key);
+  const weekend = d===0||d===6, school = !weekend && !r.libur, ex = exerciseFor(key,T());
   shownKey=key; shownMin=min;
   $('#tanggal').textContent = new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
   $('#streak').textContent = `🔥 ${streak(key)} hari`;
@@ -43,7 +45,8 @@ function render(){
 
   $('#pulangSeg').hidden = !school;
   document.querySelectorAll('[data-pulang]').forEach(b=>b.classList.toggle('on', b.dataset.pulang===r.pulang));
-  $('#prWrap').hidden = !(d===1||d===3||d===5);
+  $('#prWrap').hidden = weekend || !onDay(T().hariKegiatan,d);
+  $('#sapa').textContent = T().nama ? `Halo, ${T().nama}` : '';
   $('#pr').checked = r.pr; $('#libur').checked = r.libur; $('#libur').parentElement.hidden = weekend;
 
   const home = school && r.pulang==='15';
@@ -70,7 +73,7 @@ function renderExercise(r,ex){
   $('#exTitle').textContent = ex.name;
   const body = $('#exBody');
   if (ex.type==='rest'){ body.replaceChildren(el('p',{textContent:'Tidak ada target set. Peregangan ringan kalau badan mau.'})); return; }
-  const list = el('ul',{}, ...ex.moves.map(([n,q])=>el('li',{textContent:`${n}: ${q}`})));
+  const list = el('ul',{}, ...ex.moves.map(m=>el('li',{textContent:m})));
   const sets = el('div',{className:'sets'}, ...[1,2,3].map(n=>{
     const b = el('button',{textContent:`Set ${n} ${r.sets>=n?'✓':''}`, className:r.sets>=n?'on':''});
     b.onclick=()=>{ r.sets = r.sets===n ? n-1 : n; save(); render(); }; return b;
@@ -86,7 +89,7 @@ function renderStudy(r,d,key){
   $('#fokus').textContent = `${fmt(b.start)}–${fmt(b.end)} · ${b.title}. ${b.detail}`;
   const open = db.debts.filter(x=>!x.done);
   $('#debts').replaceChildren(...(open.length ? open.map(x=>el('li',{},checkRow(`${x.date}: ${x.topic}`,false,()=>x.done=true))) : [el('li',{textContent:'Tidak ada utang. 👍'})]));
-  $('#prio').replaceChildren(...Object.entries(PRIORITAS).map(([i,t])=>el('li',{textContent:`${HARI[i]}: ${t}`})));
+  $('#prio').replaceChildren(...[1,2,3,4,5].map(i=>el('li',{textContent:`${HARI[i]}: ${T()['p'+i]}`})));
 }
 
 function tickView(){
@@ -102,7 +105,7 @@ function tickView(){
   const p = n => String(n).padStart(2,'0');
   $('#next').textContent = `Berikutnya: ${nxt.title} (${fmt(nxt.start)}) dalam ${p(Math.floor(left/3600))}:${p(Math.floor(left/60)%60)}:${p(left%60)}`;
   const t = db.settings.theme;
-  const dark = t==='dark' || (t==='auto' && (min>=hm('20:30') || min<hm('05:30')));
+  const dark = t==='dark' || (t==='auto' && (min>=hm(T().tidur)-30 || min<hm(T().bangun)+90));
   document.documentElement.dataset.theme = dark?'dark':'light';
   $('meta[name=theme-color]').content = dark?'#0c100f':'#0f766e';
 }
@@ -146,9 +149,9 @@ function checkAlarms(){
   if (key>PROGRAM_END) return;
   const S = schedule(key), events = [];
   for (const b of S) if (b.alarm) events.push([b.start,b.id,b.title,b.detail,b.id==='bangun']);
-  events.push([hm('20:45'),'redup','15 menit lagi tidur','Rapikan buku, siapkan perlengkapan besok.']);
+  events.push([hm(T().tidur)-15,'redup','15 menit lagi tidur','Rapikan buku, siapkan perlengkapan besok.']);
   const x = S.find(b=>b.id==='olahraga');
-  if (exerciseFor(key).type!=='rest' && !day(key).stopped){
+  if (exerciseFor(key,T()).type!=='rest' && !day(key).stopped){
     for (let t=x.start+20;t<x.end;t+=20) events.push([t,'air','Minum air dulu','Beberapa teguk. Kalau pusing, berhenti.']);
     events.push([x.end-10,'dingin','Waktunya pendinginan','Turunkan tempo bertahap, lalu peregangan.']);
   }
@@ -189,7 +192,7 @@ $('#libur').onchange = e => change(r=>r.libur=e.target.checked);
 $('#pr').onchange = e => change(r=>{
   const k = wib().key; r.pr = e.target.checked;
   const old = db.debts.find(x=>x.date===k);
-  if (r.pr && !old) db.debts.push({date:k,topic:PRIORITAS[dow(k)],done:false});
+  if (r.pr && !old) db.debts.push({date:k,topic:T()['p'+dow(k)]||'Sesi UTBK',done:false});
   if (!r.pr) db.debts = db.debts.filter(x=>x.date!==k || x.done);
   delete r.checks.belajar;
 });
@@ -225,8 +228,9 @@ $('#import').onchange = async e => {
   try {
     const d = JSON.parse(await e.target.files[0].text());
     if (!d.days || !d.settings || !Array.isArray(d.debts)) throw 0;
+    d.settings.tpl = cleanTemplate(d.settings.tpl);
     if (!confirm('Ganti semua data di HP ini dengan isi cadangan?')) return;
-    db = {...defaults(),...d}; save(); render(); showLog();
+    db = {...defaults(),...d}; save(); fillTemplate(); render(); showLog();
   } catch(x){ alert('File cadangan tidak valid.'); }
 };
 function makeICS(){
@@ -254,13 +258,46 @@ function makeICS(){
 }
 $('#ics').onclick = () => download('rutinku-2027.ics','text/calendar',makeICS());
 
+/* ---------- template ---------- */
+const LABEL = {nama:'Nama',sekolah:'Nama sekolah',bangun:'Bangun',sarapan:'Sarapan',berangkat:'Berangkat',siang:'Makan siang',malam:'Makan malam',tidur:'Tidur',
+  kegiatan:'Nama kegiatan sore',hariKegiatan:'Hari kegiatan (Senin–Jumat)',mulaiKegiatan:'Mulai kegiatan',selesaiKegiatan:'Selesai kegiatan',
+  atas:'Gerakan tubuh atas (pisahkan dengan koma)',hariAtas:'Hari tubuh atas',bawah:'Gerakan tubuh bawah (pisahkan dengan koma)',hariBawah:'Hari tubuh bawah',
+  p1:'Belajar Senin',p2:'Belajar Selasa',p3:'Belajar Rabu',p4:'Belajar Kamis',p5:'Belajar Jumat'};
+function fillTemplate(){
+  $('#tplForm').replaceChildren(...Object.keys(TEMPLATE).map(k=>{
+    if (k.startsWith('hari')){
+      const boxes = [1,2,3,4,5,6,0].map(d=>el('label',{},el('input',{type:'checkbox',name:k,value:String(d),checked:onDay(T()[k],d)}),HARI[d].slice(0,3)));
+      return el('fieldset',{},el('legend',{textContent:LABEL[k]}),...boxes);
+    }
+    const time = /^\d\d:\d\d$/.test(TEMPLATE[k]);
+    return el('label',{className:'field'},LABEL[k],el('input',{name:k,type:time?'time':'text',value:T()[k],maxLength:160}));
+  }));
+}
+function applyTemplate(t){ db.settings.tpl = cleanTemplate(t); db.settings.dinner17 = db.settings.tpl.malam; save(); fillTemplate(); render(); }
+$('#tplForm').onsubmit = e => e.preventDefault();
+$('#tplSave').onclick = () => {
+  const data = new FormData($('#tplForm'));
+  applyTemplate(Object.fromEntries(Object.keys(TEMPLATE).map(k=>[k, k.startsWith('hari') ? data.getAll(k).join(',') : String(data.get(k))])));
+  alert('Template disimpan.');
+};
+$('#tplReset').onclick = () => { if (confirm('Kembalikan ke template bawaan?')) applyTemplate(TEMPLATE); };
+$('#tplExport').onclick = () => download('template-rutinku.json','application/json',JSON.stringify({template:{...T(),nama:'',sekolah:''}},null,2));
+$('#tplImport').onchange = async e => {
+  try {
+    const d = JSON.parse(await e.target.files[0].text());
+    if (!d.template) throw 0;
+    if (confirm('Pakai template ini? Checklist dan riwayatmu tetap ada.')) applyTemplate({...d.template,nama:T().nama,sekolah:T().sekolah});
+  } catch(x){ alert('File template tidak valid.'); }
+  e.target.value='';
+};
+
 /* ---------- loop ---------- */
 function loop(){
   const n = wib();
   if (n.key!==shownKey || n.min!==shownMin){ if (n.key!==shownKey) $('#symAlert').hidden=true; render(); } else tickView();
   checkAlarms();
 }
-render(); showLog(); status(); save(); checkAlarms();
+fillTemplate(); render(); showLog(); status(); save(); checkAlarms();
 setInterval(loop,1000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ loop(); keepAwake(); status(); } });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
